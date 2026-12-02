@@ -228,3 +228,74 @@ dialog.lb::backdrop{background:rgba(2,6,23,.8)}
   .matrix td span{display:inline}.matrix td span:not(:last-child)::after{content:", "}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+
+
+/* =========================================
+   ABOUT PAGE - CORE AREAS
+========================================= */
+
+body[data-page="about"] .core-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="about"] .core-areas li {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  margin: 0;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Hover Effect */
+
+body[data-page="about"] .core-areas li:hover {
+  background-color: rgba(148, 163, 184, 0.12);
+  border-color: #94A3B8;
+}
+
+/* About Page Paragraph Spacing */
+
+body[data-page="about"] .two .prose p {
+  margin-bottom: 1.25rem;
+}
+
+body[data-page="about"] .two .prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* Mobile Responsive Layout */
+
+@media (max-width: 760px) {
+
+  body[data-page="about"] .two {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  body[data-page="about"] .core-areas {
+    gap: 8px;
+  }
+
+  body[data-page="about"] .core-areas li {
+    padding: 7px 12px;
+    font-size: 0.8125rem;
+  }
+
+}
+
