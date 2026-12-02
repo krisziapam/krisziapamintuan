@@ -1,6 +1,6 @@
-// Contact form setup: paste your Formspree endpoint here (see README.md, step 1).
-// Example: "https://formspree.io/f/abcdwxyz"
+
+// Contact form configuration
 window.SITE_CONFIG = {
-  formEndpoint: "",
+  formEndpoint: "https://formspree.io/f/mppdvjoy",
   email: "kriszia.vaa@gmail.com"
 };
