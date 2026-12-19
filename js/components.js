@@ -1,0 +1,125 @@
+/* Shared header, footer and theme control. Edit the links here and every page updates. */
+(function () {
+  'use strict';
+
+  var NAV = [
+    { id: 'home', label: 'Home', href: 'index.html' },
+    { id: 'about', label: 'About', href: 'about.html' },
+    { id: 'projects', label: 'Projects', href: 'projects.html' },
+    { id: 'skills', label: 'Skills', href: 'skills.html' },
+    { id: 'services', label: 'Services', href: 'services.html' },
+    { id: 'hire', label: 'Hire Me', href: 'hire-me.html' },
+    { id: 'contact', label: 'Contact', href: 'contact.html' }
+  ];
+  var EMAIL = (window.SITE_CONFIG && window.SITE_CONFIG.email) || '';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var ICON = {
+    github: ['M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4', 'M9 18c-4.51 2-5-2-7-2'],
+    linkedin: ['M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z', 'M2 9h4v12H2z', 'M4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
+    mail: ['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7']
+  };
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') { n.textContent = attrs[k]; } else if (attrs[k] !== null && attrs[k] !== undefined) { n.setAttribute(k, attrs[k]); }
+    });
+    (children || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  function svg(name) {
+    var s = document.createElementNS(SVG_NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    ICON[name].forEach(function (d) { var p = document.createElementNS(SVG_NS, 'path'); p.setAttribute('d', d); s.appendChild(p); });
+    return s;
+  }
+  function iconLink(name, href, label, external) {
+    var a = el('a', { href: href, 'aria-label': label + (external ? ' (opens in a new tab)' : '') }, [svg(name)]);
+    if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    return el('li', {}, [a]);
+  }
+  window.SiteIcons = {
+    links: function (withMail) {
+      var list = el('ul', { 'class': 'icon-links', 'aria-label': 'Profiles' }, [
+        iconLink('github', 'https://github.com/krisziapam', 'GitHub profile', true),
+        iconLink('linkedin', 'https://linkedin.com/in/krisziapam', 'LinkedIn profile', true)
+      ]);
+      if (withMail && EMAIL) { list.appendChild(iconLink('mail', 'mailto:' + EMAIL, 'Email Kriszia', false)); }
+      return list;
+    }
+  };
+
+  /* ---------- theme: light, dark or system. The pre-paint script in each <head> applies the saved choice. ---------- */
+  var root = document.documentElement;
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function savedTheme() {
+    try { var t = localStorage.getItem('theme'); return (t === 'light' || t === 'dark') ? t : 'system'; } catch (e) { return 'system'; }
+  }
+  function applyTheme(pref) {
+    var dark = pref === 'dark' || (pref === 'system' && media && media.matches);
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }
+  function buildThemeControl() {
+    var select = el('select', { id: 'themeSelect' }, [
+      el('option', { value: 'system', text: 'System' }),
+      el('option', { value: 'light', text: 'Light' }),
+      el('option', { value: 'dark', text: 'Dark' })
+    ]);
+    select.value = savedTheme();
+    select.addEventListener('change', function () {
+      try { if (select.value === 'system') { localStorage.removeItem('theme'); } else { localStorage.setItem('theme', select.value); } } catch (e) { /* storage unavailable: the choice applies to this page only */ }
+      applyTheme(select.value);
+    });
+    if (media) {
+      var onChange = function () { if (select.value === 'system') { applyTheme('system'); } };
+      if (media.addEventListener) { media.addEventListener('change', onChange); } else if (media.addListener) { media.addListener(onChange); }
+    }
+    return el('li', { 'class': 'theme' }, [el('label', { 'for': 'themeSelect', text: 'Theme' }), select]);
+  }
+
+  /* ---------- header ---------- */
+  var page = document.body.getAttribute('data-page');
+  var header = document.getElementById('site-header');
+  if (header) {
+    var links = el('ul', { 'class': 'nav__links', id: 'navLinks' }, NAV.map(function (n) {
+      var a = el('a', { href: n.href, text: n.label });
+      if (n.id === page) { a.setAttribute('aria-current', 'page'); }
+      return el('li', {}, [a]);
+    }));
+    links.appendChild(buildThemeControl());
+    var toggle = el('button', { 'class': 'nav__toggle', id: 'navToggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'navLinks' }, [
+      el('span', { text: 'Menu' }), el('span', { 'class': 'bars', 'aria-hidden': 'true' })
+    ]);
+    var nav = el('nav', { 'class': 'nav', 'aria-label': 'Main' }, [
+      el('a', { 'class': 'brand', href: 'index.html' }, [el('span', { 'class': 'brand__mark', 'aria-hidden': 'true', text: 'KP' }), el('span', { text: 'Kriszia Mae Pamintuan' })]),
+      toggle, links
+    ]);
+    header.textContent = '';
+    header.appendChild(el('div', { 'class': 'site-header' }, [nav]));
+
+    function closeMenu() { links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+    toggle.addEventListener('click', function () { toggle.setAttribute('aria-expanded', String(links.classList.toggle('open'))); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && links.classList.contains('open')) { closeMenu(); toggle.focus(); }
+    });
+  }
+
+  /* ---------- footer ---------- */
+  var footer = document.getElementById('site-footer');
+  if (footer) {
+    var fnav = el('ul', { 'class': 'footer__nav' }, [
+      el('li', {}, [el('a', { href: 'services.html', text: 'Services' })]),
+      el('li', {}, [el('a', { href: 'hire-me.html', text: 'Hire Me' })]),
+      el('li', {}, [el('a', { href: 'discovery.html', text: 'Discovery call' })])
+    ]);
+    footer.textContent = '';
+    footer.appendChild(el('footer', { 'class': 'site-footer' }, [
+      el('div', { 'class': 'container footer__row' }, [
+        el('p', { text: '\u00A9 ' + new Date().getFullYear() + ' Kriszia Mae Pamintuan' }),
+        el('nav', { 'aria-label': 'Footer' }, [fnav]),
+        window.SiteIcons.links(true),
+        el('a', { 'class': 'to-top', href: '#top', text: 'Back to top' })
+      ])
+    ]));
+  }
+})();
