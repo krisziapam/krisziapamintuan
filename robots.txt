@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://krisziapam.github.io/krisziapamintuan/sitemap.xml
