@@ -494,3 +494,40 @@ window.PROJECTS = [
   "demo": null
  }
 ];
+
+/* Case study context, design approach and documented result. */
+window.PROJECTS.forEach(function (project) {
+  var caseStudies = {
+  "etala-fire-rescue": {
+    "challenge": "Incident reports, operational status, resource information and emergency contacts can be difficult to review when they are recorded separately. The prototype explores a centralized interface, rather than an operational dispatch service.",
+    "approach": "I organized the workflow around an incident dashboard, report management, an operational activity view and a categorized directory, with PHP and MySQL supporting the records. The interface refreshes periodically and includes report search, filtering and export controls.",
+    "outcome": "The result is a browsable, hosted demonstration with fictional records and screenshots showing the core interface. Operational performance, dispatch suitability and production security have not been independently validated."
+  },
+  "pdts": {
+    "challenge": "Registrar staff need to track many document submissions, know their current status and communicate updates to applicants. The project explores consolidating those tasks in one system.",
+    "approach": "The team developed a staff dashboard, searchable submission records, status updates, applicant tracking and automated email notifications. My contributions covered development, database integration, maintenance, testing and deployment.",
+    "outcome": "The team deployed the application on Render; development is ongoing. The portfolio demonstrates the implemented workflows, not measured improvements in processing time or adoption."
+  },
+  "pupass": {
+    "challenge": "Students may need to wait at campus offices without knowing when they will be served. The prototype explores advance booking and a clearer queue view.",
+    "approach": "The design separates student and administrator interfaces. Students can book appointments and see queue information, while staff can manage appointments by office, date and status. Firebase supports sign-in and real-time data.",
+    "outcome": "A GitHub Pages prototype demonstrates appointment booking and queue-management concepts. No verified live-office deployment, wait-time reduction or adoption data is claimed."
+  },
+  "pdts-v2": {
+    "challenge": "Registrar staff need a way to see missing requirements for a submission while applicants need an accessible way to check progress. Public status tracking should avoid exposing personal records.",
+    "approach": "I built a responsive prototype around purpose-based checklists, tracking numbers, staff roles and audit records. The public tracking view is designed to show submission status without displaying student details.",
+    "outcome": "The prototype demonstrates an alternative document intake and tracking workflow. Production deployment, security verification and measured operational outcomes are not documented here."
+  },
+  "trustcart": {
+    "challenge": "Online buyers may find it difficult to assess seller trust and navigate disputes or purchases with confidence. The team explored separate buyer, seller and admin workflows.",
+    "approach": "The team used PostgreSQL and Supabase for database functionality and organized the prototype around separate marketplace roles. I contributed coding, maintenance, troubleshooting and testing across these workflows.",
+    "outcome": "The team deployed a prototype on Render. The demonstration illustrates the marketplace concept; no verified transaction volume, fraud reduction or commercial client outcomes are claimed."
+  },
+  "aralloop-campus": {
+    "challenge": "Students often organize schedules, reviewers, focus sessions and group projects across different applications. This prototype explores bringing those tasks into one place.",
+    "approach": "I focused on a mobile-friendly workflow with planning, rule-based study recommendations, flashcards, quizzes, focus sessions and group-project tools. The PWA uses local storage; the workflow is demonstrated in the portfolio.",
+    "outcome": "The result is an academic prototype illustrating organized study and project workflows. No measured academic performance improvement or production usage is claimed."
+  }
+};
+  project.caseStudy = caseStudies[project.id];
+});
