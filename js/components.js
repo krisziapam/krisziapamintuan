@@ -5,15 +5,19 @@
   var NAV = [
     { id: 'home', label: 'Home', href: 'index.html' },
     { id: 'about', label: 'About', href: 'about.html' },
-    { id: 'projects', label: 'Projects', href: 'projects.html' },
+    { id: 'projects', label: 'Case Studies', href: 'projects.html' },
     { id: 'skills', label: 'Skills', href: 'skills.html' },
     { id: 'services', label: 'Services', href: 'services.html' },
+    { id: 'faq', label: 'FAQ', href: 'faq.html' },
     { id: 'hire', label: 'Hire Me', href: 'hire-me.html' },
     { id: 'contact', label: 'Contact', href: 'contact.html' }
   ];
   var EMAIL = (window.SITE_CONFIG && window.SITE_CONFIG.email) || '';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var ICON = {
+    sun: ['M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42', 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'],
+    moon: ['M20.9 13.35a9 9 0 1 1-10.25-10.25A7 7 0 0 0 20.9 13.35z'],
+    monitor: ['M3 4h18v13H3zM8 21h8m-4-4v4'],
     github: ['M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4', 'M9 18c-4.51 2-5-2-7-2'],
     linkedin: ['M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z', 'M2 9h4v12H2z', 'M4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
     facebook: ['M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'],
@@ -62,21 +66,31 @@
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
   }
   function buildThemeControl() {
-    var select = el('select', { id: 'themeSelect' }, [
+    var select = el('select', { id: 'themeSelect', 'aria-label': 'Color theme' }, [
       el('option', { value: 'system', text: 'System' }),
       el('option', { value: 'light', text: 'Light' }),
       el('option', { value: 'dark', text: 'Dark' })
     ]);
     select.value = savedTheme();
+    var symbol = el('span', { 'class': 'theme-symbol', 'aria-hidden': 'true' });
+    var control = el('span', { 'class': 'theme-control' }, [symbol, select]);
+    function updateIcon() {
+      var names = { system: 'monitor', light: 'sun', dark: 'moon' };
+      symbol.textContent = '';
+      symbol.appendChild(svg(names[select.value] || 'monitor'));
+      select.title = 'Color theme: ' + select.options[select.selectedIndex].text;
+    }
+    updateIcon();
     select.addEventListener('change', function () {
       try { if (select.value === 'system') { localStorage.removeItem('theme'); } else { localStorage.setItem('theme', select.value); } } catch (e) { /* storage unavailable: the choice applies to this page only */ }
       applyTheme(select.value);
+      updateIcon();
     });
     if (media) {
       var onChange = function () { if (select.value === 'system') { applyTheme('system'); } };
       if (media.addEventListener) { media.addEventListener('change', onChange); } else if (media.addListener) { media.addListener(onChange); }
     }
-    return el('li', { 'class': 'theme' }, [el('label', { 'for': 'themeSelect', text: 'Theme' }), select]);
+    return el('li', { 'class': 'theme' }, [control]);
   }
 
   /* ---------- header ---------- */
@@ -111,6 +125,8 @@
   if (footer) {
     var fnav = el('ul', { 'class': 'footer__nav' }, [
       el('li', {}, [el('a', { href: 'services.html', text: 'Services' })]),
+      el('li', {}, [el('a', { href: 'business-solutions.html', text: 'Partner solutions' })]),
+      el('li', {}, [el('a', { href: 'faq.html', text: 'FAQ' })]),
       el('li', {}, [el('a', { href: 'hire-me.html', text: 'Hire Me' })]),
       el('li', {}, [el('a', { href: 'discovery.html', text: 'Discovery call' })])
     ]);
