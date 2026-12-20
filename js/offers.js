@@ -135,21 +135,18 @@ window.OFFERS = {
     ['WordPress or Wix customization', '$350'],
     ['Technical documentation', '$250'],
     ['Website QA and functional testing', '$300'],
-    ['Paid project discovery', '$500'],
     ['Business process assessment', '$350'],
     ['Business research and vendor sourcing', '$350'],
-    ['Website maintenance', '$250 per month']
+    ['Website maintenance', '$99/month for eligible existing clients; external websites from $149/month']
   ],
 
   process: [
-    ['Discovery', 'We discuss your business, requirements, budget and expected timeline.'],
-    ['Requirements and feasibility', 'I review the scope, technical requirements and whether specialist help is needed.'],
-    ['Proposal and quotation', 'You receive the agreed deliverables, exclusions, price, timeline and acceptance criteria.'],
-    ['Agreement and initial payment', 'We confirm the scope and commercial terms before any development begins.'],
-    ['Design and development', 'I build the solution myself or with approved specialist collaboration.'],
-    ['Testing and review', 'Functional, responsive, accessibility and quality checks, then your review.'],
-    ['Launch and handover', 'Deployment assistance, documentation and source code handover, as agreed.'],
-    ['Post-launch support', 'Defect support as agreed, and optional ongoing maintenance.']
+    ['Free Consultation', 'Discuss your business, goals and requirements.'],
+    ['Proposal & Concept', 'Receive a proposal and preliminary direction where appropriate.'],
+    ['Design & Development', 'Planning and implementation begin after agreement and deposit.'],
+    ['Testing & Review', 'Review and validate the website before launch.'],
+    ['Launch & Handover', 'Receive your website and agreed documentation.'],
+    ['Ongoing Support', 'Choose optional maintenance or on-demand assistance.']
   ]
 };
 
@@ -164,6 +161,5 @@ window.OFFERS.inquiryServices = [
   ['business-research', 'Business research'],
   ['technical-support', 'Technical support'],
   ['testing-accessibility', 'Website testing and accessibility'],
-  ['paid-discovery', 'Paid project discovery'],
   ['other', 'Other / not sure yet']
 ];
