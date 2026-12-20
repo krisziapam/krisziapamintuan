@@ -85,7 +85,7 @@
     var card = el('article', { 'class': 'package', 'aria-labelledby': 'hr-' + o.id }, [
       el('h3', { id: 'hr-' + o.id, text: o.name }), priceBlock(o), ul(o.points)
     ]);
-    card.appendChild(el('a', { 'class': 'btn btn--primary', href: 'hire-me.html?engagement=' + encodeURIComponent(o.id) + '#inquiry', text: 'Discuss an Opportunity' }));
+    card.appendChild(el('a', { 'class': 'btn btn--primary', href: 'opportunity.html?engagement=' + encodeURIComponent(o.id) + '#inquiry', text: 'Discuss an Opportunity' }));
     return card;
   }
   var pk = mount('packages'); if (pk) { offers.packages.forEach(function (o) { pk.appendChild(packageCard(o)); }); }
@@ -118,7 +118,7 @@
       body.appendChild(el('h3', {}, [el('a', { href: href(p), text: p.name })]));
       body.appendChild(el('p', { text: p.summary }));
       body.appendChild(el('p', { 'class': 'stack mono', text: stackLine(p) }));
-      body.appendChild(el('a', { 'class': 'btn btn--ghost btn--small', href: href(p), text: 'View project details' }));
+      body.appendChild(el('a', { 'class': 'btn btn--ghost btn--small', href: href(p), text: 'View case study' }));
       card.appendChild(body); feat.appendChild(card);
     });
   }
@@ -135,7 +135,7 @@
       b.appendChild(el('p', { 'class': 'row__sub', text: p.subtitle }));
       b.appendChild(el('p', { text: p.summary }));
       b.appendChild(el('p', { 'class': 'stack mono', text: stackLine(p) }));
-      var lk = el('div', { 'class': 'row__links' }, [el('a', { 'class': 'btn btn--ghost btn--small', href: href(p), text: 'View project details' })]);
+      var lk = el('div', { 'class': 'row__links' }, [el('a', { 'class': 'btn btn--ghost btn--small', href: href(p), text: 'View case study' })]);
       var repo = safeUrl(p.repo), demo = safeUrl(p.demo);
       if (repo) { lk.appendChild(external(el('a', { href: repo, text: 'GitHub repository' }))); }
       if (demo) { lk.appendChild(external(el('a', { href: demo, text: (p.demoLabel || 'Live demo') + ' (opens in a new tab)' }))); }
@@ -147,7 +147,7 @@
       Array.prototype.forEach.call(rows.children, function (r) {
         var ok = tag === 'all' || (' ' + r.getAttribute('data-tags') + ' ').indexOf(' ' + tag + ' ') > -1; r.hidden = !ok; if (ok) { shown++; }
       });
-      count.textContent = 'Showing ' + shown + ' of ' + projects.length + ' projects';
+      count.textContent = 'Showing ' + shown + ' of ' + projects.length + ' case studies';
     };
     Array.prototype.forEach.call(chips, function (c) {
       c.addEventListener('click', function () {
@@ -181,18 +181,19 @@
   if (detail) {
     var p = byId(new URLSearchParams(window.location.search).get('id'));
     if (!p) {
-      document.title = 'Project not found | Kriszia Mae Pamintuan';
-      detail.appendChild(el('h1', { text: 'Project not found' }));
-      detail.appendChild(el('p', {}, [el('a', { href: 'projects.html', text: 'See all projects' })]));
+      document.title = 'Case study not found | Kriszia Mae Pamintuan';
+      detail.appendChild(el('h1', { text: 'Case study not found' }));
+      detail.appendChild(el('p', {}, [el('a', { href: 'projects.html', text: 'See all case studies' })]));
     } else {
-      document.title = p.name + ' | Kriszia Mae Pamintuan';
+      document.title = p.name + ' case study | Kriszia Mae Pamintuan';
       var desc = document.querySelector('meta[name="description"]'); if (desc) { desc.setAttribute('content', p.name + ': ' + p.summary); }
       var sec = function (title, nodes) { return el('section', { 'class': 'dsec' }, [el('h2', { text: title })].concat(nodes)); };
       var main = el('div', { 'class': 'detail__main' });
       if (p.notice) { main.appendChild(el('div', { 'class': 'note', role: 'note' }, [el('p', { text: p.notice })])); }
-      main.appendChild(sec('Project overview', [el('p', { text: p.summary })]));
-      main.appendChild(sec('Purpose', [el('p', { text: p.purpose })]));
+      main.appendChild(sec('Case study overview', [el('p', { text: p.summary })]));
+      main.appendChild(sec('Problem and context', [el('p', { text: p.caseStudy ? p.caseStudy.challenge : p.purpose })]));
       main.appendChild(sec('My role and contribution', [el('p', { text: p.role })]));
+      if (p.caseStudy) { main.appendChild(sec('Design and implementation approach', [el('p', { text: p.caseStudy.approach })])); }
       if (p.featureGroups) {
         var fg = [];
         p.featureGroups.forEach(function (g) { fg.push(el('h3', { text: g.title })); fg.push(ul(g.items)); });
@@ -213,7 +214,7 @@
       }
       if (p.testing) { main.appendChild(sec('Testing', [el('p', { text: p.testing })])); }
       if (p.deployment) { main.appendChild(sec('Deployment', [el('p', { text: p.deployment })])); }
-      main.appendChild(sec('Project status', [el('p', { text: p.type + '. Status: ' + p.status + '.' })]));
+      main.appendChild(sec('Outcome and limitations', [el('p', { text: p.caseStudy ? p.caseStudy.outcome : p.type + '. Status: ' + p.status + '.' })]));
 
       var m = p.matrix || {}, ds = el('dl'), addRow = function (k, v) { if (v) { ds.appendChild(el('dt', { text: k })); ds.appendChild(el('dd', { text: v })); } };
       addRow('Type', p.type); addRow('Category', p.category); addRow('Status', p.status); addRow('Front-end', join(m.frontend)); addRow('Back-end', join(m.backend)); addRow('Database', join(m.database)); addRow('Hosting', join(m.hosting));
@@ -225,7 +226,7 @@
         if (p.demoNote) { aside.appendChild(el('p', { 'class': 'privacy', text: p.demoNote })); }
       }
       var head = el('header', { 'class': 'detail__head' }, [el('p', { 'class': 'meta mono', text: p.type + ' · ' + p.status }), el('h1', { text: p.name }), el('p', { text: p.subtitle })]);
-      detail.appendChild(el('p', { 'class': 'crumb' }, [el('a', { href: 'projects.html', text: 'All projects' })]));
+      detail.appendChild(el('p', { 'class': 'crumb' }, [el('a', { href: 'projects.html', text: 'All case studies' })]));
       detail.appendChild(el('div', { 'class': 'detail' }, [head, aside, main]));
     }
   }
