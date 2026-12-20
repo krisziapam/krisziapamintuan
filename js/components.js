@@ -4,13 +4,17 @@
 
   var NAV = [
     { id: 'home', label: 'Home', href: 'index.html' },
-    { id: 'about', label: 'About', href: 'about.html' },
-    { id: 'projects', label: 'Case Studies', href: 'projects.html' },
-    { id: 'skills', label: 'Skills', href: 'skills.html' },
-    { id: 'services', label: 'Services', href: 'services.html' },
-    { id: 'faq', label: 'FAQ', href: 'faq.html' },
-    { id: 'hire', label: 'Hire Me', href: 'hire-me.html' },
-    { id: 'contact', label: 'Contact', href: 'contact.html' }
+    { id: 'about', label: 'About Me', href: 'about.html' },
+    { id: 'projects', label: 'Projects', href: 'projects.html' },
+    { label: 'Work With Me', children: [
+      { id: 'services', label: 'Services & Pricing', href: 'services.html' },
+      { label: 'Business Solutions', href: 'business-solutions.html' },
+      { label: 'Maintenance & Support', href: 'services.html#maintenance' },
+      { id: 'hire', label: 'Hire Me', href: 'hire-me.html' },
+      { id: 'faq', label: 'FAQs', href: 'faq.html' }
+    ] },
+    { id: 'contact', label: 'Contact', href: 'contact.html' },
+    { label: 'Book a Call', href: 'discovery.html', cta: true }
   ];
   var EMAIL = (window.SITE_CONFIG && window.SITE_CONFIG.email) || '';
   var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -97,10 +101,19 @@
   var page = document.body.getAttribute('data-page');
   var header = document.getElementById('site-header');
   if (header) {
-    var links = el('ul', { 'class': 'nav__links', id: 'navLinks' }, NAV.map(function (n) {
-      var a = el('a', { href: n.href, text: n.label });
-      if (n.id === page) { a.setAttribute('aria-current', 'page'); }
+    function navLink(n) {
+      var a = el('a', { href: n.href, text: n.label, 'class': n.cta ? 'nav__cta' : null });
+      if (location.pathname.split('/').pop() === n.href || (n.id === page && page === 'home')) { a.setAttribute('aria-current', 'page'); }
       return el('li', {}, [a]);
+    }
+    var dropdown;
+    var links = el('ul', { 'class': 'nav__links', id: 'navLinks' }, NAV.map(function (n) {
+      if (!n.children) { return navLink(n); }
+      dropdown = el('details', { 'class': 'nav__group' }, [
+        el('summary', { text: n.label }),
+        el('ul', { 'class': 'nav__submenu' }, n.children.map(navLink))
+      ]);
+      return el('li', {}, [dropdown]);
     }));
     links.appendChild(buildThemeControl());
     var toggle = el('button', { 'class': 'nav__toggle', id: 'navToggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'navLinks' }, [
@@ -113,9 +126,11 @@
     header.textContent = '';
     header.appendChild(el('div', { 'class': 'site-header' }, [nav]));
 
-    function closeMenu() { links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+    function closeMenu() { dropdown.open = false; links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
     toggle.addEventListener('click', function () { toggle.setAttribute('aria-expanded', String(links.classList.toggle('open'))); });
+    document.addEventListener('click', function (e) { if (!dropdown.contains(e.target)) { dropdown.open = false; } });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dropdown.open) { dropdown.open = false; dropdown.querySelector('summary').focus(); return; }
       if (e.key === 'Escape' && links.classList.contains('open')) { closeMenu(); toggle.focus(); }
     });
   }
@@ -126,7 +141,10 @@
     var fnav = el('ul', { 'class': 'footer__nav' }, [
       el('li', {}, [el('a', { href: 'services.html', text: 'Services' })]),
       el('li', {}, [el('a', { href: 'business-solutions.html', text: 'Partner solutions' })]),
-      el('li', {}, [el('a', { href: 'faq.html', text: 'FAQ' })]),
+      el('li', {}, [el('a', { href: 'faq.html', text: 'FAQs & service terms' })]),
+      el('li', {}, [el('a', { href: 'skills.html', text: 'Skills' })]),
+      el('li', {}, [el('a', { href: 'discovery.html?package=technical-support#inquiry', text: 'Request support' })]),
+      el('li', {}, [el('a', { href: 'contact.html#privacy-notice', text: 'Privacy notice' })]),
       el('li', {}, [el('a', { href: 'hire-me.html', text: 'Hire Me' })]),
       el('li', {}, [el('a', { href: 'discovery.html', text: 'Discovery call' })])
     ]);
